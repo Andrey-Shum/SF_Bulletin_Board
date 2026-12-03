@@ -4,6 +4,9 @@ from . import views
 app_name = 'appAccounts'
 
 urlpatterns = [
+    # Главная страница проекта
     path('', views.home, name='home'),
-    path('profile/', views.profile, name='profile'),
-] 
+
+    # Профиль авторизованного пользователя
+    path('accounts/profile/', views.profile, name='account_profile'),
+]
