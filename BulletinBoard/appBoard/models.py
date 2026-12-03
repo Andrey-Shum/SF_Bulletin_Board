@@ -1,10 +1,9 @@
-from pathlib import Path
-
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.db import models
 
 from django_ckeditor_5.fields import CKEditor5Field
+
+from .validators import validate_video
 
 
 class Category(models.Model):
@@ -40,56 +39,6 @@ class Category(models.Model):
     def __str__(self):
         return self.name
 
-
-def validate_video(value):
-    """Проверка формата, размера и сигнатуры видеофайла."""
-
-    allowed_extensions = ['.mp4', '.webm', '.mov', '.avi']
-    max_size = 512 * 1024 * 1024  # 512 МБ
-
-    extension = Path(value.name).suffix.lower()
-
-    if extension not in allowed_extensions:
-        raise ValidationError(
-            'Допустимые форматы видео: MP4, WEBM, MOV, AVI.'
-        )
-
-    if value.size > max_size:
-        raise ValidationError(
-            'Размер видео не должен превышать 512 МБ.'
-        )
-
-    # Проверяем сигнатуру содержимого файла.
-    try:
-        position = value.tell()
-        value.seek(0)
-        header = value.read(12)
-        value.seek(position)
-    except (AttributeError, OSError):
-        raise ValidationError(
-            'Не удалось проверить содержимое видеофайла.'
-        )
-
-    if extension == '.webm':
-        valid_signature = header.startswith(b'\x1a\x45\xdf\xa3')
-
-    elif extension in ['.mp4', '.mov']:
-        valid_signature = (
-            len(header) >= 8
-            and header[4:8] == b'ftyp'
-        )
-
-    else:  # AVI
-        valid_signature = (
-            len(header) >= 12
-            and header[:4] == b'RIFF'
-            and header[8:12] == b'AVI '
-        )
-
-    if not valid_signature:
-        raise ValidationError(
-            'Содержимое файла не соответствует формату видео.'
-        )
 
 class Advertisement(models.Model):
     """Объявление пользователя."""

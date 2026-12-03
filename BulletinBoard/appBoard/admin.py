@@ -1,10 +1,11 @@
-from django.contrib import admin
+
+from django.contrib import admin, messages
+from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
+from django.shortcuts import redirect
+from django.urls import path
 
 from .models import Category, Advertisement, Response
-from django.urls import path
-from django.shortcuts import redirect
-from django.contrib import messages
-from django.core.management import call_command
 
 
 @admin.register(Category)
@@ -23,25 +24,27 @@ class CategoryAdmin(admin.ModelAdmin):
         Стандартные административные URL сохраняются.
         """
         urls = super().get_urls()
-        # Создаём дополнительный URL для нашей кнопки.
+
         custom_urls = [
             path(
                 'load-categories/',
-                # Проверяем права администратора перед выполнением действия.
                 self.admin_site.admin_view(self.load_categories),
                 name='appBoard_category_load_categories',
             ),
         ]
 
-        # Добавляем собственный URL к стандартным URL Django Admin.
         return custom_urls + urls
 
     def load_categories(self, request):
         """
         Обрабатывает нажатие кнопки обновления категорий.
-        Запускает management command load_categories,
-        которая синхронизирует данные из category_data.py с базой данных.
+        Синхронизирует данные из category_data.py с базой данных.
         """
+
+        # Проверяем право на изменение категорий.
+        if not self.has_change_permission(request):
+            raise PermissionDenied
+
         try:
             call_command('load_categories')
 
@@ -56,9 +59,7 @@ class CategoryAdmin(admin.ModelAdmin):
                 f'Ошибка обновления категорий: {error}'
             )
 
-        # Возвращаем администратора обратно к списку категорий.
         return redirect('..')
-
 
 
 @admin.register(Advertisement)

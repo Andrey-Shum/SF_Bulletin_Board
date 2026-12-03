@@ -36,8 +36,8 @@ TestResults.xml
 *.mysql
 
 # Игнорировать файлы миграций Django (кроме __init__.py)
-*/migrations/*
-!*/migrations/__init__.py
+#*/migrations/*
+#!*/migrations/__init__.py
 
 # Игнорировать скрытые файлы
 .DS_Store
