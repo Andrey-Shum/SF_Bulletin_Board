@@ -8,23 +8,32 @@
 <body>
     <div>
         <a href="/">Главная</a>
+
         {% if user.is_authenticated %}
-            <span>Привет, <a href="{% url 'account_profile' %}">{{ user.email }}</a>!</span>
-            <a href="{% url 'account_logout' %}">Выйти</a>
+            <span>
+                Привет,
+                <a href="{% url 'appAccounts:account_profile' %}">{{ user.email }}</a>!
+            </span>
+
+            <!-- Выход выполняем через POST-запрос -->
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+            </form>
         {% else %}
             <a href="{% url 'account_login' %}">Войти</a>
             <a href="{% url 'account_signup' %}">Регистрация</a>
         {% endif %}
     </div>
-    
+
     <div>
         {% if messages %}
             {% for message in messages %}
                 <div>{{ message }}</div>
             {% endfor %}
         {% endif %}
-        
+
         {% block content %}{% endblock %}
     </div>
 </body>
-</html> 
+</html>

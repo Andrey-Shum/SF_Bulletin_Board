@@ -16,11 +16,10 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from appAccounts.views import profile
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('accounts/', include('allauth.urls')),
-    path('accounts/profile/', profile, name='account_profile'),
-    path('', include('appAccounts.urls')),
+    path('accounts/', include('allauth.urls')),# Регистрации, входа, выхода, аккаунт
+    path('', include('appAccounts.urls')), # Маршруты приложения appAccounts
 ]
