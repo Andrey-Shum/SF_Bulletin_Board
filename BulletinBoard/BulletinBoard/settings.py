@@ -139,6 +139,24 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Настройки CKEditor 5
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "authenticated"
 
+# Конфигурация редактора CKEditor 5
+CKEDITOR_5_CONFIGS = {
+    'default': {
+        'toolbar': [
+            'heading',
+            '|',
+            'bold',
+            'italic',
+            'link',
+            'bulletedList',
+            'numberedList',
+            'blockQuote',
+            'imageUpload',
+            'mediaEmbed',
+        ],
+    },
+}
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
