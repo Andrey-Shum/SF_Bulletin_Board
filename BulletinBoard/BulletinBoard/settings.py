@@ -38,12 +38,17 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Редактор CKEditor 5
+    'django_ckeditor_5',
+
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.yandex',
     # регистрация приложения appAccounts
     'appAccounts.apps.AppaccountsConfig',
+    # регистрация приложения appBoard
+    'appBoard.apps.AppboardConfig',
 ]
 
 MIDDLEWARE = [
@@ -126,6 +131,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# Настройки пользовательских медиафайлов
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Настройки CKEditor 5
+CKEDITOR_5_FILE_UPLOAD_PERMISSION = "authenticated"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
