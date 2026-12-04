@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Объявления — Доска объявлений{% endblock %}
+
+{% block content %}
+<h1>Доска объявлений</h1>
+
+{% if user.is_authenticated %}
+    <p>
+        <a href="{% url 'appBoard:advertisement_create' %}">
+            Создать объявление
+        </a>
+    </p>
+{% endif %}
+
+{% if advertisements %}
+    {% for advertisement in advertisements %}
+        <article>
+            <h2>
+                <a href="{% url 'appBoard:advertisement_detail' advertisement.pk %}">
+                    {{ advertisement.title }}
+                </a>
+            </h2>
+
+            <p>Категория: {{ advertisement.category.name }}</p>
+            <p>Автор: {{ advertisement.author.email }}</p>
+            <p>Дата публикации: {{ advertisement.created_at|date:"d.m.Y H:i" }}</p>
+        </article>
+        <hr>
+    {% endfor %}
+{% else %}
+    <p>Пока объявлений нет.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} — Доска объявлений{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+
+{{ form.media }}
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+    {{ form.as_p }}
+
+    <button type="submit">Сохранить объявление</button>
+</form>
+
+<p>
+    <a href="{% url 'appBoard:advertisement_list' %}">
+        Вернуться к списку объявлений
+    </a>
+</p>
+{% endblock %}

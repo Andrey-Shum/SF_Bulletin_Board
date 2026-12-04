@@ -8,6 +8,7 @@
 <body>
     <div>
         <a href="/">Главная</a>
+        <a href="{% url 'appBoard:advertisement_list' %}">Объявления</a>
 
         {% if user.is_authenticated %}
             <span>

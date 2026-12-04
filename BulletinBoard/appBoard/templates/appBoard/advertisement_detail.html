@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ advertisement.title }} — Доска объявлений{% endblock %}
+
+{% block content %}
+<article>
+    <h1>{{ advertisement.title }}</h1>
+
+    <p>Категория: {{ advertisement.category.name }}</p>
+    <p>Автор: {{ advertisement.author.email }}</p>
+    <p>Дата публикации: {{ advertisement.created_at|date:"d.m.Y H:i" }}</p>
+
+    <hr>
+
+    <div>
+        {{ safe_content|safe }}
+    </div>
+
+    {% if advertisement.video %}
+        <h2>Видеофайл</h2>
+        <video controls preload="metadata" style="width: 100%; max-width: 900px;">
+            <source src="{{ advertisement.video.url }}" type="video/mp4">
+            Ваш браузер не поддерживает воспроизведение видео.
+        </video>
+    {% endif %}
+</article>
+
+{% if user == advertisement.author %}
+    <p>
+        <a href="{% url 'appBoard:advertisement_update' advertisement.pk %}">
+            Редактировать объявление
+        </a>
+    </p>
+{% endif %}
+
+<p>
+    <a href="{% url 'appBoard:advertisement_list' %}">
+        Вернуться к списку объявлений
+    </a>
+</p>
+{% endblock %}

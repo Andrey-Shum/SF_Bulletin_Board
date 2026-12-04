@@ -28,6 +28,8 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
     # Маршруты приложения appAccounts
     path('', include('appAccounts.urls')),
+    # Маршруты приложения appBoard
+    path('', include('appBoard.urls')),
 ]
 
 # Раздача медиафайлов в режиме разработки

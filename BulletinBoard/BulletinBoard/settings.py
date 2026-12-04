@@ -154,6 +154,9 @@ CKEDITOR_5_CONFIGS = {
             'imageUpload',
             'mediaEmbed',
         ],
+        'mediaEmbed': {
+            'previewsInData': True,
+        },
     },
 }
 
