@@ -25,6 +25,26 @@
     {% endif %}
 </article>
 
+{% if response_form %}
+    <section>
+        <h2>Оставить отклик</h2>
+
+        <form method="post" action="{% url 'appBoard:response_create' advertisement.pk %}">
+            {% csrf_token %}
+            {{ response_form.media }}
+            {{ response_form.as_p }}
+
+            <button type="submit">Отправить отклик</button>
+        </form>
+    </section>
+{% elif not user.is_authenticated %}
+    <p>
+        <a href="{% url 'account_login' %}">
+            Войдите, чтобы оставить отклик
+        </a>
+    </p>
+{% endif %}
+
 {% if user == advertisement.author %}
     <p>
         <a href="{% url 'appBoard:advertisement_update' advertisement.pk %}">

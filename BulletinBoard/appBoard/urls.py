@@ -24,10 +24,22 @@ urlpatterns = [
         views.advertisement_detail,
         name='advertisement_detail'
     ),
+    # Создание отклика
+    path(
+        'advertisements/<int:pk>/respond/',
+        views.response_create,
+        name='response_create'
+    ),
     # Редактирование
     path(
         'advertisements/<int:pk>/edit/',
         views.advertisement_update,
         name='advertisement_update'
+    ),
+    # Личная страница откликов
+    path(
+        'responses/',
+        views.response_list,
+        name='response_list'
     ),
 ]

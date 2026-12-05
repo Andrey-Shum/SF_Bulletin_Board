@@ -2,11 +2,14 @@
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import AdvertisementForm
-from .models import Advertisement
+
+from .forms import AdvertisementForm, ResponseForm
+from .models import Advertisement, Response
 from .sanitizers import sanitize_advertisement_content
+
 
 
 def advertisement_list(request):
@@ -24,20 +27,90 @@ def advertisement_list(request):
 
 def advertisement_detail(request, pk):
     """Просмотр отдельного объявления."""
+
     advertisement = get_object_or_404(
         Advertisement.objects.select_related('author', 'category'),
         pk=pk
     )
 
+    context = {
+        'advertisement': advertisement,
+        'safe_content': sanitize_advertisement_content(
+            advertisement.content
+        ),
+    }
+
+    if (
+        request.user.is_authenticated
+        and advertisement.author != request.user
+    ):
+        context['response_form'] = ResponseForm()
+
     return render(
         request,
         'appBoard/advertisement_detail.html',
-        {
-            'advertisement': advertisement,
-            'safe_content': sanitize_advertisement_content(
-                advertisement.content
-            ),
-        }
+        context
+    )
+
+
+@login_required
+def response_create(request, pk):
+    """Создание отклика на объявление."""
+
+    advertisement = get_object_or_404(
+        Advertisement.objects.select_related('author'),
+        pk=pk
+    )
+
+    if advertisement.author == request.user:
+        messages.error(
+            request,
+            'Нельзя оставлять отклик на собственное объявление.'
+        )
+        return redirect(
+            'appBoard:advertisement_detail',
+            pk=advertisement.pk
+        )
+
+    if request.method == 'POST':
+        form = ResponseForm(request.POST)
+
+        if form.is_valid():
+            response = form.save(commit=False)
+            response.author = request.user
+            response.advertisement = advertisement
+            response.save()
+
+            send_mail(
+                subject='Новый отклик на ваше объявление',
+                message=(
+                    f'Пользователь {request.user.email} оставил отклик '
+                    f'на ваше объявление «{advertisement.title}».'
+                ),
+                from_email=None,
+                recipient_list=[advertisement.author.email],
+            )
+
+            messages.success(request, 'Отклик успешно отправлен.')
+            return redirect(
+                'appBoard:advertisement_detail',
+                pk=advertisement.pk
+            )
+        return render(
+            request,
+            'appBoard/advertisement_detail.html',
+            {
+                'advertisement': advertisement,
+                'safe_content': sanitize_advertisement_content(
+                    advertisement.content
+                ),
+                'response_form': form,
+            }
+        )
+
+    return redirect(
+        'appBoard:advertisement_detail',
+        pk=advertisement.pk
     )
 
 
@@ -97,4 +170,46 @@ def advertisement_update(request, pk):
         request,
         'appBoard/advertisement_form.html',
         {'form': form, 'title': 'Редактирование объявления'}
+    )
+
+@login_required
+def response_list(request):
+    """Список откликов на объявления текущего пользователя."""
+
+    advertisements = Advertisement.objects.filter(
+        author=request.user
+    )
+
+    responses = Response.objects.filter(
+        advertisement__in=advertisements
+    ).select_related(
+        'author', 'advertisement'
+    )
+
+    advertisement_id = request.GET.get('advertisement')
+    if advertisement_id:
+        responses = responses.filter(
+            advertisement_id=advertisement_id
+        )
+
+    status = request.GET.get('status')
+    if status == 'accepted':
+        responses = responses.filter(is_accepted=True)
+    elif status == 'pending':
+        responses = responses.filter(is_accepted=False)
+
+    for response in responses:
+        response.safe_content = sanitize_advertisement_content(
+            response.content
+        )
+
+    return render(
+        request,
+        'appBoard/response_list.html',
+        {
+            'responses': responses,
+            'advertisements': advertisements,
+            'selected_advertisement': advertisement_id,
+            'selected_status': status,
+        }
     )

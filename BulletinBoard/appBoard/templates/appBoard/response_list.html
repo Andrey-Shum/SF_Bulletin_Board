@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Отклики на мои объявления{% endblock %}
+
+{% block content %}
+    <h1>Отклики на мои объявления</h1>
+
+    <form method="get">
+        <label for="advertisement">Объявление:</label>
+        <select name="advertisement" id="advertisement">
+            <option value="">Все объявления</option>
+            {% for advertisement in advertisements %}
+                <option
+                    value="{{ advertisement.pk }}"
+                    {% if selected_advertisement == advertisement.pk|stringformat:"s" %}selected{% endif %}
+                >
+                    {{ advertisement.title }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="status">Статус:</label>
+        <select name="status" id="status">
+            <option value="">Все отклики</option>
+            <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>
+                Ожидают принятия
+            </option>
+            <option value="accepted" {% if selected_status == 'accepted' %}selected{% endif %}>
+                Принятые
+            </option>
+        </select>
+
+        <button type="submit">Фильтровать</button>
+    </form>
+
+    {% for response in responses %}
+        <article>
+            <h2>
+                <a href="{% url 'appBoard:advertisement_detail' response.advertisement.pk %}">
+                    {{ response.advertisement.title }}
+                </a>
+            </h2>
+
+            <p>Автор отклика: {{ response.author.email }}</p>
+            <p>Дата: {{ response.created_at|date:"d.m.Y H:i" }}</p>
+
+            <div>
+                {{ response.safe_content|safe }}
+            </div>
+
+            {% if response.is_accepted %}
+                <p>Статус: принят</p>
+            {% else %}
+                <p>Статус: ожидает принятия</p>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>Откликов по выбранным условиям нет.</p>
+    {% endfor %}
+{% endblock %}
