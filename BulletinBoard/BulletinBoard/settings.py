@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Приложение для управления расписанием периодических задач Celery.
+    'django_celery_beat',
+
     # Редактор CKEditor 5
     'django_ckeditor_5',
 
@@ -251,3 +254,21 @@ SERVER_EMAIL = "AndreyTestSF@yandex.ru"
 
 EMAIL_SUBJECT_PREFIX = 'Bulletin Board MMORPG'
 
+# Настройки Celery и Redis.
+# Redis используется как брокер для передачи задач от Django к Celery.
+CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
+
+# Результаты выполнения задач хранятся в Redis в отдельной базе.
+CELERY_RESULT_BACKEND = 'redis://127.0.0.1:6379/1'
+
+# Формат сериализации задач и результатов.
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+
+# Используем часовой пояс Django для выполнения периодических задач.
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_ENABLE_UTC = True
+
+# Используем базу данных Django для хранения расписания Celery Beat.
+CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
