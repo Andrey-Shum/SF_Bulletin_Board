@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}{{ advertisement.title }} — Доска объявлений{% endblock %}
@@ -49,6 +50,12 @@
     <p>
         <a href="{% url 'appBoard:advertisement_update' advertisement.pk %}">
             Редактировать объявление
+        </a>
+    </p>
+
+    <p>
+        <a href="{% url 'appBoard:response_list' %}">
+            Отклики на мои объявления
         </a>
     </p>
 {% endif %}

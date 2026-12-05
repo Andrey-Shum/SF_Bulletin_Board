@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 
 from .forms import AdvertisementForm, ResponseForm
@@ -213,3 +214,50 @@ def response_list(request):
             'selected_status': status,
         }
     )
+
+@login_required
+@require_POST
+def response_accept(request, pk):
+    """Принятие отклика владельцем объявления."""
+
+    response = get_object_or_404(
+        Response.objects.select_related('advertisement', 'author'),
+        pk=pk,
+        advertisement__author=request.user
+    )
+
+    if not response.is_accepted:
+        response.is_accepted = True
+        response.save(update_fields=['is_accepted'])
+
+        send_mail(
+            subject='Ваш отклик принят',
+            message=(
+                f'Ваш отклик на объявление '
+                f'«{response.advertisement.title}» принят.'
+            ),
+            from_email=None,
+            recipient_list=[response.author.email],
+        )
+
+        messages.success(request, 'Отклик принят.')
+
+    return redirect('appBoard:response_list')
+
+
+@login_required
+@require_POST
+def response_delete(request, pk):
+    """Удаление отклика владельцем объявления."""
+
+    response = get_object_or_404(
+        Response,
+        pk=pk,
+        advertisement__author=request.user
+    )
+
+    response.delete()
+
+    messages.success(request, 'Отклик удалён.')
+
+    return redirect('appBoard:response_list')

@@ -1,3 +1,4 @@
+
 {% extends 'base.html' %}
 
 {% block title %}Отклики на мои объявления{% endblock %}
@@ -52,7 +53,17 @@
                 <p>Статус: принят</p>
             {% else %}
                 <p>Статус: ожидает принятия</p>
+
+                <form method="post" action="{% url 'appBoard:response_accept' response.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Принять отклик</button>
+                </form>
             {% endif %}
+
+            <form method="post" action="{% url 'appBoard:response_delete' response.pk %}">
+                {% csrf_token %}
+                <button type="submit">Удалить отклик</button>
+            </form>
         </article>
     {% empty %}
         <p>Откликов по выбранным условиям нет.</p>

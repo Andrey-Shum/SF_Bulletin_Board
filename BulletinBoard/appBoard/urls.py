@@ -30,6 +30,18 @@ urlpatterns = [
         views.response_create,
         name='response_create'
     ),
+    # Принятие отклика
+    path(
+        'responses/<int:pk>/accept/',
+        views.response_accept,
+        name='response_accept'
+    ),
+    # Удаление отклика
+    path(
+        'responses/<int:pk>/delete/',
+        views.response_delete,
+        name='response_delete'
+    ),
     # Редактирование
     path(
         'advertisements/<int:pk>/edit/',
