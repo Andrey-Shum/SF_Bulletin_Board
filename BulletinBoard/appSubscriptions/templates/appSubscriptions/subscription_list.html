@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои подписки{% endblock %}
+
+{% block content %}
+    <h2>Подписки на категории</h2>
+
+    {% if categories %}
+        {% for category in categories %}
+            <div>
+                <span>{{ category.name }}</span>
+
+                <form method="post" action="{% url 'appSubscriptions:subscription_toggle' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="category_id" value="{{ category.id }}">
+
+                    {% if category.user_subscribed %}
+                        <button type="submit" name="action" value="unsubscribe">
+                            Отписаться
+                        </button>
+                    {% else %}
+                        <button type="submit" name="action" value="subscribe">
+                            Подписаться
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+            <hr>
+        {% endfor %}
+    {% else %}
+        <p>Категории пока не созданы.</p>
+    {% endif %}
+{% endblock %}

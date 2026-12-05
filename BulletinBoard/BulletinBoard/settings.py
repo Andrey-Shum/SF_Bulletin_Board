@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     'appAccounts.apps.AppaccountsConfig',
     # регистрация приложения appBoard
     'appBoard.apps.AppboardConfig',
+    # регистрация приложения appSubscriptions
+    'appSubscriptions.apps.AppsubscriptionsConfig',
 ]
 
 MIDDLEWARE = [

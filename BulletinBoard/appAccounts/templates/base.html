@@ -11,6 +11,7 @@
         <a href="{% url 'appBoard:advertisement_list' %}">Объявления</a>
 
         {% if user.is_authenticated %}
+        <a href="{% url 'appSubscriptions:subscription_list' %}">Мои подписки</a>
             <span>
                 Привет,
                 <a href="{% url 'appAccounts:account_profile' %}">{{ user.email }}</a>!
