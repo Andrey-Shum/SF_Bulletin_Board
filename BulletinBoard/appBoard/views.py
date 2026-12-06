@@ -5,12 +5,13 @@ from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.db import transaction
 
 
 from .forms import AdvertisementForm, ResponseForm
 from .models import Advertisement, Response
 from .sanitizers import sanitize_advertisement_content
-
+from appSubscriptions.tasks import send_new_advertisement_notification
 
 
 def advertisement_list(request):
@@ -125,6 +126,12 @@ def advertisement_create(request):
             advertisement = form.save(commit=False)
             advertisement.author = request.user
             advertisement.save()
+            # Запускаем рассылку после успешного сохранения объявления.
+            transaction.on_commit(
+                lambda: send_new_advertisement_notification.delay(
+                    advertisement.pk
+                )
+            )
 
             messages.success(request, 'Объявление успешно создано.')
             return redirect(
