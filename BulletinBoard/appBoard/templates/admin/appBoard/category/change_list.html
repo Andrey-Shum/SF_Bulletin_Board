@@ -1,12 +1,16 @@
 {% extends "admin/change_list.html" %}
 
 {% block object-tools-items %}
+
+    <!-- Сохраняем стандартные действия Django Admin -->
     {{ block.super }}
 
+    <!-- Дополнительное действие для загрузки категорий из файла -->
     <li>
         <a href="{% url 'admin:appBoard_category_load_categories' %}"
            class="addlink">
             Обновить категории из файла
         </a>
     </li>
+
 {% endblock %}

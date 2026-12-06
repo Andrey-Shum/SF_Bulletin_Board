@@ -3,31 +3,74 @@
 {% block title %}Мои подписки{% endblock %}
 
 {% block content %}
-    <h2>Подписки на категории</h2>
 
-    {% if categories %}
+<!-- Заголовок страницы -->
+<h1 class="mb-4">Подписки на категории</h1>
+
+<!-- Проверяем, существуют ли категории для подписки -->
+{% if categories %}
+
+    <!-- Сетка карточек категорий -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+
+        <!-- Перебираем все категории -->
         {% for category in categories %}
-            <div>
-                <span>{{ category.name }}</span>
 
-                <form method="post" action="{% url 'appSubscriptions:subscription_toggle' %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="category_id" value="{{ category.id }}">
+            <!-- Карточка отдельной категории -->
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body d-flex justify-content-between
+                                align-items-center gap-3">
 
-                    {% if category.user_subscribed %}
-                        <button type="submit" name="action" value="unsubscribe">
-                            Отписаться
-                        </button>
-                    {% else %}
-                        <button type="submit" name="action" value="subscribe">
-                            Подписаться
-                        </button>
-                    {% endif %}
-                </form>
+                        <!-- Название категории -->
+                        <h2 class="h5 card-title mb-0">
+                            {{ category.name }}
+                        </h2>
+
+                        <!-- Форма управления подпиской на категорию -->
+                        <form method="post"
+                              action="{% url 'appSubscriptions:subscription_toggle' %}">
+
+                            <!-- CSRF-токен защищает POST-запрос -->
+                            {% csrf_token %}
+
+                            <!-- Передаём идентификатор выбранной категории -->
+                            <input type="hidden" name="category_id"
+                                   value="{{ category.id }}">
+
+                            <!-- Показываем действие в зависимости от статуса подписки -->
+                            {% if category.user_subscribed %}
+
+                                <!-- Отмена существующей подписки -->
+                                <button type="submit" name="action"
+                                        value="unsubscribe"
+                                        class="btn btn-outline-danger btn-sm">
+                                    Отписаться
+                                </button>
+
+                            {% else %}
+
+                                <!-- Оформление новой подписки -->
+                                <button type="submit" name="action"
+                                        value="subscribe"
+                                        class="btn btn-primary btn-sm">
+                                    Подписаться
+                                </button>
+
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
             </div>
-            <hr>
+
         {% endfor %}
-    {% else %}
-        <p>Категории пока не созданы.</p>
-    {% endif %}
+    </div>
+
+<!-- Сообщение, если категории ещё не созданы -->
+{% else %}
+    <div class="alert alert-info" role="alert">
+        Категории пока не созданы.
+    </div>
+{% endif %}
+
 {% endblock %}

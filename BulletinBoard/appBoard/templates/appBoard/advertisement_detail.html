@@ -1,68 +1,123 @@
-
 {% extends 'base.html' %}
 
 {% block title %}{{ advertisement.title }} — Доска объявлений{% endblock %}
 
 {% block content %}
-<article>
-    <h1>{{ advertisement.title }}</h1>
 
-    <p>Категория: {{ advertisement.category.name }}</p>
-    <p>Автор: {{ advertisement.author.email }}</p>
-    <p>Дата публикации: {{ advertisement.created_at|date:"d.m.Y H:i" }}</p>
+<!-- Основная карточка с информацией об объявлении -->
+<article class="card shadow-sm mb-4">
+    <div class="card-body">
 
-    <hr>
+        <!-- Заголовок объявления -->
+        <h1 class="card-title mb-3">
+            {{ advertisement.title }}
+        </h1>
 
-    <div>
-        {{ safe_content|safe }}
+        <!-- Основная информация об объявлении -->
+        <div class="mb-3">
+            <p class="mb-1">
+                <strong>Категория:</strong>
+                <span class="badge text-bg-secondary">
+                    {{ advertisement.category.name }}
+                </span>
+            </p>
+
+            <p class="text-muted mb-1">
+                <strong>Автор:</strong> {{ advertisement.author.email }}
+            </p>
+
+            <p class="text-muted small mb-0">
+                <strong>Дата публикации:</strong>
+                {{ advertisement.created_at|date:"d.m.Y H:i" }}
+            </p>
+        </div>
+
+        <hr>
+
+        <!-- Содержимое объявления, предварительно очищенное от небезопасного HTML -->
+        <div class="advertisement-content mb-4">
+            {{ safe_content|safe }}
+        </div>
+
+        <!-- Видеофайл объявления, если он прикреплён -->
+        {% if advertisement.video %}
+            <div class="mb-3">
+                <h2 class="h4 mb-3">Видеофайл</h2>
+
+                <video controls preload="metadata"
+                       class="w-100 rounded"
+                       style="max-width: 900px;">
+                    <source src="{{ advertisement.video.url }}" type="video/mp4">
+                    Ваш браузер не поддерживает воспроизведение видео.
+                </video>
+            </div>
+        {% endif %}
+
     </div>
-
-    {% if advertisement.video %}
-        <h2>Видеофайл</h2>
-        <video controls preload="metadata" style="width: 100%; max-width: 900px;">
-            <source src="{{ advertisement.video.url }}" type="video/mp4">
-            Ваш браузер не поддерживает воспроизведение видео.
-        </video>
-    {% endif %}
 </article>
 
+<!-- Форма отправки отклика -->
 {% if response_form %}
-    <section>
-        <h2>Оставить отклик</h2>
+    <section class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4 card-title mb-3">Оставить отклик</h2>
 
-        <form method="post" action="{% url 'appBoard:response_create' advertisement.pk %}">
-            {% csrf_token %}
-            {{ response_form.media }}
-            {{ response_form.as_p }}
+            <form method="post"
+                  action="{% url 'appBoard:response_create' advertisement.pk %}">
 
-            <button type="submit">Отправить отклик</button>
-        </form>
+                <!-- CSRF-токен защищает форму от подделки POST-запроса -->
+                {% csrf_token %}
+
+                <!-- Подключение необходимых медиафайлов виджетов формы -->
+                {{ response_form.media }}
+
+                <!-- Поля формы отклика -->
+                {{ response_form.as_p }}
+
+                <!-- Кнопка отправки отклика -->
+                <button type="submit" class="btn btn-primary">
+                    Отправить отклик
+                </button>
+            </form>
+        </div>
     </section>
+
+<!-- Предложение войти в систему для неавторизованных пользователей -->
 {% elif not user.is_authenticated %}
-    <p>
-        <a href="{% url 'account_login' %}">
-            Войдите, чтобы оставить отклик
+    <div class="alert alert-info mb-4" role="alert">
+        <a href="{% url 'account_login' %}" class="alert-link">
+            Войдите в систему, чтобы оставить отклик.
         </a>
-    </p>
+    </div>
 {% endif %}
 
+<!-- Дополнительные действия доступны только автору объявления -->
 {% if user == advertisement.author %}
-    <p>
-        <a href="{% url 'appBoard:advertisement_update' advertisement.pk %}">
-            Редактировать объявление
-        </a>
-    </p>
+    <section class="card border-primary mb-4">
+        <div class="card-body">
+            <h2 class="h5 card-title">Управление объявлением</h2>
 
-    <p>
-        <a href="{% url 'appBoard:response_list' %}">
-            Отклики на мои объявления
-        </a>
-    </p>
+            <!-- Переход к редактированию объявления -->
+            <a class="btn btn-outline-primary me-2 mb-2"
+               href="{% url 'appBoard:advertisement_update' advertisement.pk %}">
+                Редактировать объявление
+            </a>
+
+            <!-- Просмотр откликов на объявления текущего пользователя -->
+            <a class="btn btn-outline-secondary mb-2"
+               href="{% url 'appBoard:response_list' %}">
+                Отклики на мои объявления
+            </a>
+        </div>
+    </section>
 {% endif %}
 
-<p>
-    <a href="{% url 'appBoard:advertisement_list' %}">
+<!-- Возврат к общему списку объявлений -->
+<div class="mb-3">
+    <a class="btn btn-secondary"
+       href="{% url 'appBoard:advertisement_list' %}">
         Вернуться к списку объявлений
     </a>
-</p>
+</div>
+
 {% endblock %}

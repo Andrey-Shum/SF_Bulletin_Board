@@ -1,71 +1,158 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Отклики на мои объявления{% endblock %}
 
 {% block content %}
-    <h1>Отклики на мои объявления</h1>
 
-    <form method="get">
-        <label for="advertisement">Объявление:</label>
-        <select name="advertisement" id="advertisement">
-            <option value="">Все объявления</option>
-            {% for advertisement in advertisements %}
-                <option
-                    value="{{ advertisement.pk }}"
-                    {% if selected_advertisement == advertisement.pk|stringformat:"s" %}selected{% endif %}
-                >
-                    {{ advertisement.title }}
-                </option>
-            {% endfor %}
-        </select>
+<!-- Заголовок страницы -->
+<h1 class="mb-4">Отклики на мои объявления</h1>
 
-        <label for="status">Статус:</label>
-        <select name="status" id="status">
-            <option value="">Все отклики</option>
-            <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>
-                Ожидают принятия
-            </option>
-            <option value="accepted" {% if selected_status == 'accepted' %}selected{% endif %}>
-                Принятые
-            </option>
-        </select>
+<!-- Панель фильтрации откликов -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h5 card-title mb-3">Фильтры</h2>
 
-        <button type="submit">Фильтровать</button>
-    </form>
+        <!-- GET-запрос позволяет фильтровать отклики без изменения данных -->
+        <form method="get" class="row g-3">
 
-    {% for response in responses %}
-        <article>
-            <h2>
-                <a href="{% url 'appBoard:advertisement_detail' response.advertisement.pk %}">
-                    {{ response.advertisement.title }}
-                </a>
-            </h2>
+            <!-- Фильтр по объявлению -->
+            <div class="col-md-5">
+                <label for="advertisement" class="form-label">
+                    Объявление:
+                </label>
 
-            <p>Автор отклика: {{ response.author.email }}</p>
-            <p>Дата: {{ response.created_at|date:"d.m.Y H:i" }}</p>
+                <select name="advertisement" id="advertisement"
+                        class="form-select">
+                    <option value="">Все объявления</option>
 
-            <div>
-                {{ response.safe_content|safe }}
+                    {% for advertisement in advertisements %}
+                        <option
+                            value="{{ advertisement.pk }}"
+                            {% if selected_advertisement == advertisement.pk|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ advertisement.title }}
+                        </option>
+                    {% endfor %}
+                </select>
             </div>
 
-            {% if response.is_accepted %}
-                <p>Статус: принят</p>
-            {% else %}
-                <p>Статус: ожидает принятия</p>
+            <!-- Фильтр по статусу отклика -->
+            <div class="col-md-4">
+                <label for="status" class="form-label">
+                    Статус:
+                </label>
 
-                <form method="post" action="{% url 'appBoard:response_accept' response.pk %}">
-                    {% csrf_token %}
-                    <button type="submit">Принять отклик</button>
-                </form>
-            {% endif %}
+                <select name="status" id="status" class="form-select">
+                    <option value="">Все отклики</option>
 
-            <form method="post" action="{% url 'appBoard:response_delete' response.pk %}">
-                {% csrf_token %}
-                <button type="submit">Удалить отклик</button>
-            </form>
-        </article>
+                    <option value="pending"
+                            {% if selected_status == 'pending' %}selected{% endif %}>
+                        Ожидают принятия
+                    </option>
+
+                    <option value="accepted"
+                            {% if selected_status == 'accepted' %}selected{% endif %}>
+                        Принятые
+                    </option>
+                </select>
+            </div>
+
+            <!-- Кнопка применения фильтров -->
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    Фильтровать
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Список откликов по выбранным условиям -->
+<div class="row row-cols-1 g-3">
+
+    {% for response in responses %}
+
+        <!-- Карточка отдельного отклика -->
+        <div class="col">
+            <article class="card shadow-sm">
+                <div class="card-body">
+
+                    <!-- Название объявления, на которое оставлен отклик -->
+                    <h2 class="h5 card-title">
+                        <a class="text-decoration-none"
+                           href="{% url 'appBoard:advertisement_detail' response.advertisement.pk %}">
+                            {{ response.advertisement.title }}
+                        </a>
+                    </h2>
+
+                    <!-- Информация об авторе и дате отклика -->
+                    <p class="text-muted small mb-1">
+                        Автор отклика: {{ response.author.email }}
+                    </p>
+
+                    <p class="text-muted small mb-3">
+                        Дата: {{ response.created_at|date:"d.m.Y H:i" }}
+                    </p>
+
+                    <!-- Содержимое отклика, предварительно очищенное от небезопасного HTML -->
+                    <div class="mb-3">
+                        {{ response.safe_content|safe }}
+                    </div>
+
+                    <hr>
+
+                    <!-- Отображение текущего статуса отклика -->
+                    {% if response.is_accepted %}
+                        <p>
+                            <span class="badge text-bg-success">
+                                Отклик принят
+                            </span>
+                        </p>
+                    {% else %}
+                        <p>
+                            <span class="badge text-bg-warning">
+                                Ожидает принятия
+                            </span>
+                        </p>
+
+                        <!-- Форма принятия отклика -->
+                        <form method="post"
+                              action="{% url 'appBoard:response_accept' response.pk %}"
+                              class="d-inline">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="btn btn-success btn-sm mb-2">
+                                Принять отклик
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <!-- Форма удаления отклика -->
+                    <form method="post"
+                          action="{% url 'appBoard:response_delete' response.pk %}"
+                          class="d-inline">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-outline-danger btn-sm mb-2">
+                            Удалить отклик
+                        </button>
+                    </form>
+
+                </div>
+            </article>
+        </div>
+
+    <!-- Сообщение, если откликов по выбранным условиям нет -->
     {% empty %}
-        <p>Откликов по выбранным условиям нет.</p>
+        <div class="col">
+            <div class="alert alert-info" role="alert">
+                Откликов по выбранным условиям нет.
+            </div>
+        </div>
     {% endfor %}
+
+</div>
+
 {% endblock %}

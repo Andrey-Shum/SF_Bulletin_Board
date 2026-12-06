@@ -48,12 +48,14 @@ INSTALLED_APPS = [
     # Редактор CKEditor 5
     'django_ckeditor_5',
 
+    # регистрация приложения appAccounts
+    'appAccounts.apps.AppaccountsConfig',
+
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.yandex',
-    # регистрация приложения appAccounts
-    'appAccounts.apps.AppaccountsConfig',
+
     # регистрация приложения appBoard
     'appBoard.apps.AppboardConfig',
     # регистрация приложения appSubscriptions

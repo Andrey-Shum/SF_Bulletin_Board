@@ -3,32 +3,82 @@
 {% block title %}Объявления — Доска объявлений{% endblock %}
 
 {% block content %}
-<h1>Доска объявлений</h1>
 
-{% if user.is_authenticated %}
-    <p>
-        <a href="{% url 'appBoard:advertisement_create' %}">
+<!-- Заголовок страницы и кнопка создания объявления -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <h1 class="mb-0">Доска объявлений</h1>
+
+    {# Кнопка создания доступна только авторизованным пользователям #}
+    {% if user.is_authenticated %}
+        <a class="btn btn-primary"
+           href="{% url 'appBoard:advertisement_create' %}">
             Создать объявление
         </a>
-    </p>
-{% endif %}
+    {% endif %}
+</div>
 
+<!-- Проверяем, есть ли объявления для отображения -->
 {% if advertisements %}
-    {% for advertisement in advertisements %}
-        <article>
-            <h2>
-                <a href="{% url 'appBoard:advertisement_detail' advertisement.pk %}">
-                    {{ advertisement.title }}
-                </a>
-            </h2>
 
-            <p>Категория: {{ advertisement.category.name }}</p>
-            <p>Автор: {{ advertisement.author.email }}</p>
-            <p>Дата публикации: {{ advertisement.created_at|date:"d.m.Y H:i" }}</p>
-        </article>
-        <hr>
-    {% endfor %}
+    <!-- Сетка карточек объявлений: 1 колонка на телефоне, 2 на планшете, 3 на компьютере -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+        {# Перебираем все объявления, переданные из представления #}
+        {% for advertisement in advertisements %}
+
+            <!-- Карточка отдельного объявления -->
+            <div class="col">
+                <article class="card h-100 shadow-sm">
+
+                    <!-- Основная информация об объявлении -->
+                    <div class="card-body">
+
+                        <!-- Заголовок и ссылка на подробную страницу -->
+                        <h2 class="card-title h5">
+                            <a class="text-decoration-none"
+                               href="{% url 'appBoard:advertisement_detail' advertisement.pk %}">
+                                {{ advertisement.title }}
+                            </a>
+                        </h2>
+
+                        <!-- Категория объявления -->
+                        <p class="card-text mb-2">
+                            <span class="badge text-bg-secondary">
+                                {{ advertisement.category.name }}
+                            </span>
+                        </p>
+
+                        <!-- Автор объявления -->
+                        <p class="card-text text-muted small mb-1">
+                            Автор: {{ advertisement.author.email }}
+                        </p>
+
+                        <!-- Дата и время публикации -->
+                        <p class="card-text text-muted small mb-0">
+                            Опубликовано:
+                            {{ advertisement.created_at|date:"d.m.Y H:i" }}
+                        </p>
+                    </div>
+
+                    <!-- Нижняя часть карточки с кнопкой перехода -->
+                    <div class="card-footer bg-transparent border-0 pt-0">
+                        <a class="btn btn-outline-primary btn-sm"
+                           href="{% url 'appBoard:advertisement_detail' advertisement.pk %}">
+                            Подробнее
+                        </a>
+                    </div>
+
+                </article>
+            </div>
+
+        {% endfor %}
+    </div>
+
+<!-- Сообщение, если объявлений пока нет -->
 {% else %}
-    <p>Пока объявлений нет.</p>
+    <div class="alert alert-info" role="alert">
+        Пока объявлений нет.
+    </div>
 {% endif %}
+
 {% endblock %}

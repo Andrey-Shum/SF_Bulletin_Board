@@ -3,22 +3,48 @@
 {% block title %}{{ title }} — Доска объявлений{% endblock %}
 
 {% block content %}
-<h1>{{ title }}</h1>
 
+<!-- Заголовок страницы: создаём новое или редактируем существующее объявление -->
+<h1 class="mb-4">{{ title }}</h1>
+
+<!-- Подключение необходимых CSS и JavaScript для виджетов формы -->
 {{ form.media }}
 
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
+<!-- Карточка с формой объявления -->
+<div class="card shadow-sm">
+    <div class="card-body">
 
-    {{ form.non_field_errors }}
-    {{ form.as_p }}
+        <!-- Форма отправляется методом POST и поддерживает загрузку файлов -->
+        <form method="post" enctype="multipart/form-data">
 
-    <button type="submit">Сохранить объявление</button>
-</form>
+            <!-- CSRF-токен защищает форму от подделки POST-запроса -->
+            {% csrf_token %}
 
-<p>
-    <a href="{% url 'appBoard:advertisement_list' %}">
+            <!-- Вывод общих ошибок формы, не связанных с отдельными полями -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- Вывод полей формы и связанных с ними ошибок -->
+            {{ form.as_p }}
+
+            <!-- Кнопка сохранения объявления -->
+            <button type="submit" class="btn btn-primary">
+                Сохранить объявление
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<!-- Возврат к общему списку объявлений -->
+<div class="mt-4">
+    <a class="btn btn-outline-secondary"
+       href="{% url 'appBoard:advertisement_list' %}">
         Вернуться к списку объявлений
     </a>
-</p>
+</div>
+
 {% endblock %}

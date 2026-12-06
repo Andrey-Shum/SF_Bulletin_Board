@@ -3,17 +3,58 @@
 {% block title %}Подтверждение Email{% endblock %}
 
 {% block content %}
-<h1>Подтверждение Email</h1>
 
-{% if confirmation %}
-    <p>Пожалуйста, подтвердите, что <strong>{{ confirmation.email_address.email }}</strong> является вашим email адресом.</p>
-    
-    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
-        {% csrf_token %}
-        <button type="submit">Подтвердить</button>
-    </form>
-{% else %}
-    <p>Ссылка для подтверждения email недействительна или устарела.</p>
-    <p><a href="{% url 'account_email' %}">Запросить новую ссылку для подтверждения</a></p>
-{% endif %}
-{% endblock %} 
+<!-- Карточка подтверждения электронной почты -->
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+
+                <!-- Заголовок страницы -->
+                <h1 class="h3 mb-4">Подтверждение Email</h1>
+
+                <!-- Если ссылка действительна, предлагаем подтвердить адрес -->
+                {% if confirmation %}
+
+                    <p class="mb-4">
+                        Пожалуйста, подтвердите, что
+                        <strong>{{ confirmation.email_address.email }}</strong>
+                        является вашим адресом электронной почты.
+                    </p>
+
+                    <!-- Форма подтверждения email -->
+                    <form method="post"
+                          action="{% url 'account_confirm_email' confirmation.key %}">
+
+                        <!-- CSRF-токен защищает POST-запрос -->
+                        {% csrf_token %}
+
+                        <!-- Кнопка подтверждения адреса -->
+                        <button type="submit" class="btn btn-primary">
+                            Подтвердить
+                        </button>
+                    </form>
+
+                <!-- Если ссылка недействительна или устарела -->
+                {% else %}
+
+                    <div class="alert alert-warning" role="alert">
+                        Ссылка для подтверждения email недействительна
+                        или устарела.
+                    </div>
+
+                    <!-- Переход к управлению email для запроса новой ссылки -->
+                    <a class="btn btn-outline-primary"
+                       href="{% url 'account_email' %}">
+                        Запросить новую ссылку для подтверждения
+                    </a>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

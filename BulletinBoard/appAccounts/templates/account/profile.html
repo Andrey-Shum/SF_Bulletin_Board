@@ -3,18 +3,55 @@
 {% block title %}Профиль{% endblock %}
 
 {% block content %}
-<h1>Мой профиль</h1>
 
-<div>
-    <h3>Информация о пользователе</h3>
-    <p><strong>Email:</strong> {{ user.email }}</p>
-    <p><strong>Имя пользователя:</strong> {{ user.username|default:"Не указано" }}</p>
+<!-- Заголовок страницы профиля -->
+<h1 class="mb-4">Мой профиль</h1>
+
+<!-- Карточка с информацией о пользователе -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h2 class="h4 mb-3">Информация о пользователе</h2>
+
+        <p class="mb-2">
+            <strong>Email:</strong> {{ user.email }}
+        </p>
+
+        <p class="mb-0">
+            <strong>Имя пользователя:</strong>
+            {{ user.username|default:"Не указано" }}
+        </p>
+    </div>
 </div>
 
-<div>
-    <h3>Действия</h3>
-    <p><a href="{% url 'account_email' %}">Управление email</a></p>
-    <p><a href="{% url 'account_change_password' %}">Изменить пароль</a></p>
-    <p><a href="{% url 'account_logout' %}">Выйти</a></p>
+<!-- Доступные действия с аккаунтом -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h4 card-title mb-3">Действия</h2>
+
+        <!-- Управление адресом электронной почты -->
+        <p>
+            <a class="btn btn-outline-primary"
+               href="{% url 'account_email' %}">
+                Управление email
+            </a>
+        </p>
+
+        <!-- Изменение пароля -->
+        <p>
+            <a class="btn btn-outline-primary"
+               href="{% url 'account_change_password' %}">
+                Изменить пароль
+            </a>
+        </p>
+
+        <!-- Выход из аккаунта через POST-запрос -->
+        <form method="post" action="{% url 'account_logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger">
+                Выйти
+            </button>
+        </form>
+    </div>
 </div>
-{% endblock %} 
+
+{% endblock %}
