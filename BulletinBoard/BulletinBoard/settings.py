@@ -9,8 +9,10 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-import os.path
+# import os.path
 from pathlib import Path
+
+from decouple import Csv, config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,11 +22,19 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-(*6-pjdm34x85g@rohl+-p8%tv1e_qkms9&r4qhupb#)*b$%&e'
+# SECRET_KEY = 'django-insecure-(*6-pjdm34x85g@rohl+-p8%tv1e_qkms9&r4qhupb#)*b$%&e'
+# Настройки безопасности Django загружаются из переменных окружения.
+SECRET_KEY = config('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-ALLOWED_HOSTS = []
+# DEBUG = True
+# ALLOWED_HOSTS = []
+DEBUG = config('DEBUG', default=False, cast=bool)
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1',
+    cast=Csv()
+)
 
 SITE_ID = 1
 
@@ -144,6 +154,10 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Настройки CKEditor 5
 CKEDITOR_5_FILE_UPLOAD_PERMISSION = "authenticated"
 
+# Ограничения загрузки изображений через CKEditor 5
+CKEDITOR_5_UPLOAD_FILE_TYPES = ['jpg', 'jpeg', 'png', 'gif', 'webp']
+CKEDITOR_5_MAX_FILE_SIZE = 5
+
 # Конфигурация редактора CKEditor 5
 CKEDITOR_5_CONFIGS = {
     'default': {
@@ -205,7 +219,22 @@ ACCOUNT_FORMS = {"signup": "appAccounts.forms.CustomSignupForm"}
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
+# Настройки почтового сервера.
+# В разработке письма выводятся в консоль, SMTP можно включить отдельно.
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
+EMAIL_HOST = config('EMAIL_HOST')
+EMAIL_PORT = config('EMAIL_PORT', cast=int)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=False, cast=bool)
+EMAIL_USE_SSL = config('EMAIL_USE_SSL', default=True, cast=bool)
+
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
+SERVER_EMAIL = config('SERVER_EMAIL')
+
+'''
 # Блок кода настроек нашего проекта работы с почтой (Yandex-почтой)
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # 'django.core.mail.backends.console.EmailBackend' - для писем в терминал
@@ -251,15 +280,20 @@ SERVER_EMAIL = "AndreyTestSF@yandex.ru"
 # при вызове mail_admins и mail_manager.
 # А переменная MANAGERS будет хранить список имён менеджеров и адресов
 # их почтовых ящиков.
-
+'''
 EMAIL_SUBJECT_PREFIX = 'Bulletin Board MMORPG'
 
+# Настройки Celery и Redis загружаются из переменных окружения.
+CELERY_BROKER_URL = config('CELERY_BROKER_URL')
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND')
+'''
 # Настройки Celery и Redis.
 # Redis используется как брокер для передачи задач от Django к Celery.
-CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
+# CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
 
 # Результаты выполнения задач хранятся в Redis в отдельной базе.
-CELERY_RESULT_BACKEND = 'redis://127.0.0.1:6379/1'
+# CELERY_RESULT_BACKEND = 'redis://127.0.0.1:6379/1'
+'''
 
 # Формат сериализации задач и результатов.
 CELERY_ACCEPT_CONTENT = ['json']
