@@ -9,7 +9,6 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
-# import os.path
 from pathlib import Path
 
 from decouple import Csv, config
@@ -21,14 +20,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# SECRET_KEY = 'django-insecure-(*6-pjdm34x85g@rohl+-p8%tv1e_qkms9&r4qhupb#)*b$%&e'
 # Настройки безопасности Django загружаются из переменных окружения.
 SECRET_KEY = config('SECRET_KEY')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-# DEBUG = True
-# ALLOWED_HOSTS = []
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config(
     'ALLOWED_HOSTS',
@@ -88,7 +82,6 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 # `allauth` обязательно нужен этот процессор
-                # 'django.template.context_processors.request',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -184,24 +177,13 @@ CKEDITOR_5_CONFIGS = {
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Этого раздела может не быть, добавьте его в указанном виде.
+# Подключение стандартного механизма аутентификации Django и backend Allauth.
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
-# Настройки почтового сервера
-'''
-Первые два параметра указывают на то, что поле email является обязательным
-и уникальным.
-Третий, наоборот, — говорит, что username необязательный.
-Следующий параметр указывает, что аутентификация будет происходить
-посредством электронной почты.
-Напоследок мы указываем, что верификация почты отсутствует.
-
-Обычно на почту отправляется подтверждение аккаунта,
-после подтверждения которого восстанавливается полная функциональность
-учётной записи.
-'''
+# Настройки регистрации и аутентификации Allauth.
 
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 # обязательные поля для регистрации
@@ -215,85 +197,47 @@ ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
 # формы по умолчанию, необходимо добавить.
 ACCOUNT_FORMS = {"signup": "appAccounts.forms.CustomSignupForm"}
 
-# Настройки редиректов allauth
+# Адреса перенаправления после входа и выхода.
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
 # Настройки почтового сервера.
 # В разработке письма выводятся в консоль, SMTP можно включить отдельно.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# Для отправки писем через SMTP на рабочем сервере:
+# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 
+# Адрес и порт почтового сервера.
+# EMAIL_HOST — адрес или доменное имя сервера,
+# который обрабатывает и отправляет электронную почту.
+# EMAIL_PORT — порт, через который осуществляется подключение.
+# Распространённые порты SMTP: 25, 587 (TLS) и 465 (SSL).
 EMAIL_HOST = config('EMAIL_HOST')
 EMAIL_PORT = config('EMAIL_PORT', cast=int)
+# Учётные данные пользователя почтового сервера.
 EMAIL_HOST_USER = config('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
 
+# Настройки шифрования соединения с почтовым сервером.
+# Использование TLS или SSL зависит от требований почтового сервера.
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=False, cast=bool)
 EMAIL_USE_SSL = config('EMAIL_USE_SSL', default=True, cast=bool)
 
+# Адрес отправителя по умолчанию.
+# Используется, если отправитель явно не указан при отправке письма.
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL')
+
+# Адрес отправителя системных писем Django,
+# например при использовании mail_admins и mail_managers.
 SERVER_EMAIL = config('SERVER_EMAIL')
 
-'''
-# Блок кода настроек нашего проекта работы с почтой (Yandex-почтой)
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-# 'django.core.mail.backends.console.EmailBackend' - для писем в терминал
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# класс отправителя сообщений (у нас установлено значение по умолчанию,
-# а значит, эта строчка не обязательна)
-EMAIL_HOST = 'smtp.yandex.ru'
-# Хост почтового сервера — это адрес или доменное имя сервера, который
-# обрабатывает и отправляет электронную почту.
-# Хост почтового сервера может быть использован как для отправки, так и для
-# получения почты.
-EMAIL_PORT = 465
-"""
-Порт, на который почтовый сервер принимает письма, называется почтовым портом.
-Один из самых распространенных почтовых портов - это порт 25, который
-используется для передачи электронной почты
-по протоколу SMTP (Simple Mail Transfer Protocol).
-Однако, существуют и другие почтовые порты, такие как порт 587,
-который используется для SMTP с шифрованием TLS (Transport Layer Security),
-и порт 465,
-который используется для SMTP с шифрованием SSL (Secure Sockets Layer).
-Использование конкретного почтового порта зависит от настроек и требований
-почтового сервера.
-"""
-EMAIL_HOST_USER = "AndreyTestSF"
-# логин пользователя почтового сервера
-EMAIL_HOST_PASSWORD = "zuqvkobqbkixymje"  # noqa
-# пароль пользователя почтового сервера
-EMAIL_USE_TLS = False
-# необходимость использования TLS
-# (зависит от почтового сервера,
-# смотрите документацию по настройке работы с сервером по SMTP)
-EMAIL_USE_SSL = True
-
-DEFAULT_FROM_EMAIL = "AndreyTestSF@yandex.ru"
-# Почтовый адрес отправителя по умолчанию
-# Последняя строчка будет использоваться как значение по умолчанию
-# для поля from в письме.
-# То есть будет отображаться в поле «отправитель» у получателя письма.
-
-SERVER_EMAIL = "AndreyTestSF@yandex.ru"
-# SERVER_EMAIL содержит адрес почты, от имени которой будет отправляться письмо
-# при вызове mail_admins и mail_manager.
-# А переменная MANAGERS будет хранить список имён менеджеров и адресов
-# их почтовых ящиков.
-'''
 EMAIL_SUBJECT_PREFIX = 'Bulletin Board MMORPG'
 
 # Настройки Celery и Redis загружаются из переменных окружения.
-CELERY_BROKER_URL = config('CELERY_BROKER_URL')
-CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND')
-'''
-# Настройки Celery и Redis.
 # Redis используется как брокер для передачи задач от Django к Celery.
-# CELERY_BROKER_URL = 'redis://127.0.0.1:6379/0'
-
+CELERY_BROKER_URL = config('CELERY_BROKER_URL')
 # Результаты выполнения задач хранятся в Redis в отдельной базе.
-# CELERY_RESULT_BACKEND = 'redis://127.0.0.1:6379/1'
-'''
+CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND')
 
 # Формат сериализации задач и результатов.
 CELERY_ACCEPT_CONTENT = ['json']
